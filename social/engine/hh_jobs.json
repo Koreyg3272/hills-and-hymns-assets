@@ -28,7 +28,7 @@
   "seed": 6
  },
  {
-  "slug": "way-thomas",
+  "slug": "way-thomas-v2",
   "design": "the-way",
   "pid": "4630101531",
   "ptype": "HOODIE",
@@ -99,7 +99,7 @@
   "seed": 11
  },
  {
-  "slug": "fear-not-phone-call",
+  "slug": "fear-not-phone-call-v2",
   "design": "fear-not",
   "pid": "4630098105",
   "ptype": "SWEATSHIRT",
@@ -128,7 +128,7 @@
   "seed": 13
  },
  {
-  "slug": "finished-earn-it",
+  "slug": "finished-earn-it-v2",
   "design": "it-is-finished",
   "pid": "4630103873",
   "ptype": "SWEATSHIRT",
@@ -143,7 +143,7 @@
   "made": "Made to order, one at a time"
  },
  {
-  "slug": "walk-next-step",
+  "slug": "walk-next-step-v2",
   "design": "walk-by-faith",
   "pid": "4630099261",
   "ptype": "HOODIE",
@@ -158,7 +158,7 @@
   "made": "Made to order, one at a time"
  },
  {
-  "slug": "fear-not-2027",
+  "slug": "fear-not-2027-v2",
   "design": "fear-not",
   "pid": "4630107634",
   "ptype": "HOODIE",

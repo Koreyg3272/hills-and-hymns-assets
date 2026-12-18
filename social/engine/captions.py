@@ -20,13 +20,13 @@ O={'fear-not-awake':"If it's late and your mind won't stop running, here is some
 TG={'fear-not':'#fearnot #isaiah4110 #christianapparel #bibleverse #faith','walk-by-faith':'#walkbyfaith #christianapparel #hikingfaith #bibleverse #faith','the-way':'#john146 #jesus #christianapparel #bibleverse #faith','it-is-finished':'#itisfinished #john1930 #christianapparel #bibleverse #jesus'}
 T={'LONG SLEEVE':'Long Sleeve','T-SHIRT':'T-Shirt','HOODIE':'Hoodie','SWEATSHIRT':'Sweatshirt'}
 KW={'LONG SLEEVE':'Christian long sleeve shirt','T-SHIRT':'Christian t-shirt','HOODIE':'Christian hoodie','SWEATSHIRT':'Christian sweatshirt'}
-R='https://cdn.jsdelivr.net/gh/Koreyg3272/hills-and-hymns-assets@social-batch-1/'
+R='https://cdn.jsdelivr.net/gh/Koreyg3272/hills-and-hymns-assets@a50a1922c3c236ef2366bbb6537c5ce5d7e9de4c/'  # pinned: the host refuses any version of the repo over 50 MB
 P=[]
 for i,j in enumerate(json.load(open('hh_jobs.json'))):
     d=j['design']; n=f"{NM[d]} {T[j['ptype']]}"; s=j['slug']
     P.append(dict(n=i+1,slug=s,title=j['hook'].replace('\n',' '),board='217158081971791341' if j['ptype']=='T-SHIRT' else '217158081971791342',product=n,listing=U+j['pid'],video=R+f'videos/{s}.mp4',pin=R+f'pins/{s}.jpg',
-      facebook=f"{O[s]}\n\n{Q[d]}\n\n{n}, made to order: {U+j['pid']}",
-      short=f"{O[s]}\n\n{Q[d]}\n\n{n}. Link in bio.\n\n{TG[d]}",
+      facebook=f"{O[s.replace('-v2','')]}\n\n{Q[d]}\n\n{n}, made to order: {U+j['pid']}",
+      short=f"{O[s.replace('-v2','')]}\n\n{Q[d]}\n\n{n}. Link in bio.\n\n{TG[d]}",
       youtube_title=(j['hook'].replace('\n',' ')+' | '+j['ref']+' #Shorts')[:100],
       pin_title=f"{n}, {j['ref']} Bible Verse {KW[j['ptype']].split(' ',1)[1].title()}"[:100],
       pin_desc=f"{NM[d]} {KW[j['ptype']]} with {j['ref']} (KJV). Detailed vintage outdoor artwork{'' if j.get('made') else ' on soft garment-dyed Comfort Colors'}, made to order. A Christian gift for anyone who loves Scripture and the outdoors.",
