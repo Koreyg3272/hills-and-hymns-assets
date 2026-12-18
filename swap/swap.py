@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hills & Hymns garment swap. Run from the publisher folder (needs publish.py).
   python3 swap.py preview ID [ID..]   mockups and a contact sheet only, changes nothing live
-  python3 swap.py go ID [ID..] | all  swap listings end to end; safe to run again
+  python3 swap.py go ID [ID..] | all  swap listings end to end; safe to run again; backs up to swap_backup/ first
   python3 swap.py check               read-only audit, writes swap_result.json (no costs in it)
   python3 swap.py announce            update the shop announcement
   python3 swap.py relink [ID..]       link unsynced sizes to the NEW garments, front and back prints only
@@ -210,12 +210,22 @@ def state(): return json.load(open(STATE)) if os.path.exists(STATE) else {}
 def save(s): json.dump(s, open(STATE, 'w'), indent=1)
 
 
+def backup(L):
+    """Keeps the old listing, prices, photos and Printful links so the swap can be undone."""
+    d = os.path.join(HERE, 'swap_backup', L); fn = os.path.join(d, 'before.json')
+    if os.path.exists(fn): return
+    os.makedirs(d, exist_ok=True); e = Etsy(load()); im = e.get(f'/listings/{L}/images')['results']
+    b = dict(listing=e.get(f'/listings/{L}'), inventory=e.get(f'/listings/{L}/inventory'), images=im, printful=sync_product(L))
+    for i in im: open(os.path.join(d, f"photo-{i['rank']}.jpg"), 'wb').write(requests.get(i['url_fullxfull'], timeout=120).content)
+    json.dump(b, open(fn, 'w'), indent=1)
+
+
 def go(L):
     it = LST[L]; st = state(); d = st.setdefault(L, {})
     if d.get('done'): print(L, 'already done'); return
     RULE()
     shots = mockups(L, it)                              # nothing live changes until the photos exist
-    link(L, it)
+    backup(L); link(L, it)
     d['cost'] = estimate(L, it); save(st)
     low = [s for s, c in d['cost'].items() if c['left'] < RULE()[3]]
     if low: raise RuntimeError(f"{L} Printful is linked but the Etsy price was NOT changed, below the rule: {d['cost']}")
