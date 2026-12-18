@@ -24,7 +24,7 @@ R='https://cdn.jsdelivr.net/gh/Koreyg3272/hills-and-hymns-assets@social-media/so
 P=[]
 for i,j in enumerate(json.load(open('hh_jobs.json'))):
     d=j['design']; n=f"{NM[d]} {T[j['ptype']]}"; s=j['slug']
-    P.append(dict(n=i+1,slug=s,product=n,listing=U+j['pid'],video=R+f'videos/{s}.mp4',pin=R+f'pins/{s}.jpg',
+    P.append(dict(n=i+1,slug=s,title=j['hook'].replace('\n',' '),board='217158081971791341' if j['ptype']=='T-SHIRT' else '217158081971791342',product=n,listing=U+j['pid'],video=R+f'videos/{s}.mp4',pin=R+f'pins/{s}.jpg',
       facebook=f"{O[s]}\n\n{Q[d]}\n\n{n}, made to order: {U+j['pid']}",
       short=f"{O[s]}\n\n{Q[d]}\n\n{n}. Link in bio.\n\n{TG[d]}",
       youtube_title=(j['hook'].replace('\n',' ')+' | '+j['ref']+' #Shorts')[:100],
