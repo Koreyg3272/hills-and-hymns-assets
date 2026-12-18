@@ -20,7 +20,7 @@ O={'fear-not-awake':"If it's late and your mind won't stop running, here is some
 TG={'fear-not':'#fearnot #isaiah4110 #christianapparel #bibleverse #faith','walk-by-faith':'#walkbyfaith #christianapparel #hikingfaith #bibleverse #faith','the-way':'#john146 #jesus #christianapparel #bibleverse #faith','it-is-finished':'#itisfinished #john1930 #christianapparel #bibleverse #jesus'}
 T={'LONG SLEEVE':'Long Sleeve','T-SHIRT':'T-Shirt','HOODIE':'Hoodie','SWEATSHIRT':'Sweatshirt'}
 KW={'LONG SLEEVE':'Christian long sleeve shirt','T-SHIRT':'Christian t-shirt','HOODIE':'Christian hoodie','SWEATSHIRT':'Christian sweatshirt'}
-R='https://cdn.jsdelivr.net/gh/Koreyg3272/hills-and-hymns-assets@social-media/social/'
+R='https://cdn.jsdelivr.net/gh/Koreyg3272/hills-and-hymns-assets@social-batch-1/'
 P=[]
 for i,j in enumerate(json.load(open('hh_jobs.json'))):
     d=j['design']; n=f"{NM[d]} {T[j['ptype']]}"; s=j['slug']
