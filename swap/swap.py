@@ -104,12 +104,15 @@ def mockups(L, it):
                 time.sleep(5); t = pf('GET', '/mockup-generator/task', params={'task_key': key})
                 if t['status'] == 'completed': break
                 if t['status'] == 'failed': raise RuntimeError(str(t)[:300])
-            v = {}
-            for m in t['mockups']:
-                if m['placement'] == 'back': v['back'] = m['mockup_url']
-                elif m['placement'] in ('front', 'embroidery_chest_left'): v['front'] = m['mockup_url']
-                for x in m.get('extra') or []:
-                    if x['title'].lower() in ('back', 'front'): v.setdefault(x['title'].lower(), x['url'])
+            v = {}; guess = {}
+            for m in t['mockups']:              # Printful can label a combined mockup with either placement, so trust the file name first
+                for u, lab in [(m['mockup_url'], m['placement'])] + [(x['url'], x['title']) for x in m.get('extra') or []]:
+                    nm = u.rsplit('/', 1)[-1].lower(); lab = lab.lower()
+                    k = 'back' if '-back-' in nm else 'front' if '-front-' in nm else None
+                    if k: v.setdefault(k, u)
+                    else: guess.setdefault('back' if lab == 'back' else 'front' if lab in ('front', 'embroidery_chest_left') else '', u)
+            for k in ('back', 'front'): v.setdefault(k, guess.get(k))
+            v = {k: u for k, u in v.items() if u}
             if {'back', 'front'} <= set(v):
                 for k in out: open(out[k], 'wb').write(requests.get(v[k], timeout=120).content)
                 return out
@@ -126,7 +129,7 @@ def link(L, it, only_unsynced=False):
         s = vsize(v)
         if s not in want or (only_unsynced and v.get('synced')): continue
         vid = it['variants'][s] if 'variants' in it else v['variant_id']
-        live = {f['type'] for f in v.get('files') or [] if f['type'] != 'preview'}
+        live = {('front' if f['type'] == 'default' else f['type']) for f in v.get('files') or [] if f['type'] != 'preview'}
         if v.get('synced') and v['variant_id'] == vid and live == {f['type'] for f in files(it, vid)} and v.get('retail_price') == f'{want[s]:.2f}': continue
         body = {'variant_id': vid, 'retail_price': f'{want[s]:.2f}', 'files': files(it, vid)}
         if options(it): body['options'] = options(it)
@@ -148,7 +151,7 @@ def audit(L, it):
     for v in sync_product(L)['sync_variants']:
         s = vsize(v)
         if s not in it['price']: continue
-        seen.add(s); ty = {f['type'] for f in v.get('files') or [] if f['type'] != 'preview'}
+        seen.add(s); ty = {('front' if f['type'] == 'default' else f['type']) for f in v.get('files') or [] if f['type'] != 'preview'}
         if not v.get('synced'): bad.append(f'{s} not synced')
         if 'variants' in it and v['variant_id'] != it['variants'][s]: bad.append(f"{s} garment {v['variant_id']}")
         if any('sleeve' in t for t in ty): bad.append(f'{s} sleeve file')
@@ -165,7 +168,7 @@ def estimate(L, it):
     """Compares Printful's own cost estimate (no order is made) with the shop's private rule from SWAP_RULE=keep,fixed,shipping,floor."""
     keep, fixed, charged, _ = RULE()
     vs = {vsize(v): v['id'] for v in sync_product(L)['sync_variants']}; out = {}
-    for s in ('M', list(it['price'])[-1]):
+    for s in list(it['price']):
         c = pf('POST', '/orders/estimate-costs', json={'recipient': {'address1': '19749 Dearborn St', 'city': 'Chatsworth', 'state_code': 'CA', 'country_code': 'US', 'zip': '91311'}, 'items': [{'sync_variant_id': vs[s], 'quantity': 1}]})['costs']
         g = float(c['subtotal']); h = float(c['shipping']); out[s] = dict(item=g, ship=h, digitization=float(c.get('digitization') or 0), left=round(keep * (it['price'][s] + charged) - fixed - g - h, 2)); time.sleep(1)
     return out
@@ -227,6 +230,14 @@ def go(L):
     shots = mockups(L, it)                              # nothing live changes until the photos exist
     backup(L); link(L, it)
     d['cost'] = estimate(L, it); save(st)
+    keep, fixed, charged, floor = RULE(); low = [s for s, c in d['cost'].items() if c['left'] < floor]
+    if low:                                             # a size misses the rule: raise only that size to the next .99 that clears it
+        import math
+        for s in low:
+            c = d['cost'][s]; need = (floor + fixed + c['item'] + c['ship']) / keep - charged
+            it['price'][s] = max(it['price'][s], math.ceil(need - .99) + .99)
+        d.setdefault('raised', {}).update({s: it['price'][s] for s in low}); json.dump(SPEC, open(os.path.join(HERE, 'swap_spec.json'), 'w'), indent=1)
+        link(L, it); d['cost'] = estimate(L, it); save(st)
     low = [s for s, c in d['cost'].items() if c['left'] < RULE()[3]]
     if low: raise RuntimeError(f"{L} Printful is linked but the Etsy price was NOT changed, below the rule: {d['cost']}")
     e = Etsy(load()); etsy_price(e, L, it); etsy_text(e, L, it)
