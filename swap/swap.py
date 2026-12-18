@@ -72,9 +72,11 @@ def files(it, vid):
         return [{'type': 'embroidery_chest_left', 'url': RAW + 'front/embroidery-sunrise-cross-1.75in.png'}, {'type': 'back', 'url': back}]
     a, _, _ = areas(it['pid'], vid, 'DTG'); fw, fh, fd = a['front']; bw, bh, bd = a['back']
     w = round(3.5 * fd); h = round(w * 739 / 1050); left = min(round(fw * .74 - w / 2), fw - w)
-    sc = min(12 * bd / 3600, bw / 3600, bh / 4800); W, H = round(3600 * sc), round(4800 * sc)
+    sc = min(12 * bd / 3600, bw / 3600, bh / 4800)
+    if it['kind'] == 'hoodie' and it.get('design') != 'be-the-light': sc *= .88     # Dec 18: keep the art clear of the hood
+    W, H = round(3600 * sc), round(4800 * sc); top = bh - H if sc < min(12 * bd / 3600, bw / 3600, bh / 4800) else 0
     return [{'type': 'front', 'url': RAW + f"front/chest-sunrise-cross-print-{it['logo']}-3.5in.png", 'position': {'area_width': fw, 'area_height': fh, 'width': w, 'height': h, 'left': left, 'top': round(1.6 * fd)}},
-            {'type': 'back', 'url': back, 'position': {'area_width': bw, 'area_height': bh, 'width': W, 'height': H, 'left': (bw - W) // 2, 'top': 0}}]
+            {'type': 'back', 'url': back, 'position': {'area_width': bw, 'area_height': bh, 'width': W, 'height': H, 'left': (bw - W) // 2, 'top': top}}]
 
 
 def options(it): return [{'id': 'embroidery_type', 'value': 'flat'}, {'id': 'thread_colors_chest_left', 'value': [it['thread']]}] if it['garment'] == 'tee' else []

@@ -36,7 +36,7 @@
    "ok": true,
    "problems": [],
    "images": [
-    "https://i.etsystatic.com/69422459/r/il/41a6a6/9062573198/il_fullxfull.9062573198_ls9y.jpg",
+    "https://i.etsystatic.com/69422459/r/il/96477c/9111439583/il_fullxfull.9111439583_etcg.jpg",
     "https://i.etsystatic.com/69422459/r/il/a29691/9062573294/il_fullxfull.9062573294_6a08.jpg",
     "https://i.etsystatic.com/69422459/r/il/f21c6e/9062573388/il_fullxfull.9062573388_nnce.jpg"
    ]
@@ -56,7 +56,7 @@
    "ok": true,
    "problems": [],
    "images": [
-    "https://i.etsystatic.com/69422459/r/il/579d4f/9110399977/il_fullxfull.9110399977_h1k2.jpg",
+    "https://i.etsystatic.com/69422459/r/il/5bf27e/9063625400/il_fullxfull.9063625400_10ip.jpg",
     "https://i.etsystatic.com/69422459/r/il/7be766/9110400061/il_fullxfull.9110400061_i9iv.jpg",
     "https://i.etsystatic.com/69422459/r/il/493e32/9062580530/il_fullxfull.9062580530_bpi2.jpg"
    ]
@@ -76,7 +76,7 @@
    "ok": true,
    "problems": [],
    "images": [
-    "https://i.etsystatic.com/69422459/r/il/5b6293/9062587332/il_fullxfull.9062587332_nkwn.jpg",
+    "https://i.etsystatic.com/69422459/r/il/7a3c3a/9063618520/il_fullxfull.9063618520_5q1g.jpg",
     "https://i.etsystatic.com/69422459/r/il/d81af7/9110406979/il_fullxfull.9110406979_o3gv.jpg",
     "https://i.etsystatic.com/69422459/r/il/95dc3f/9062587542/il_fullxfull.9062587542_lzdv.jpg"
    ]
@@ -96,7 +96,7 @@
    "ok": true,
    "problems": [],
    "images": [
-    "https://i.etsystatic.com/69422459/r/il/9b6d1f/9110412301/il_fullxfull.9110412301_n5w7.jpg",
+    "https://i.etsystatic.com/69422459/r/il/cf5c64/9111446485/il_fullxfull.9111446485_ffdf.jpg",
     "https://i.etsystatic.com/69422459/r/il/87b2f6/9062592710/il_fullxfull.9062592710_3y1l.jpg",
     "https://i.etsystatic.com/69422459/r/il/e557f3/9110412443/il_fullxfull.9110412443_hfqg.jpg"
    ]
@@ -423,5 +423,12 @@
     "https://i.etsystatic.com/69422459/r/il/03af99/9110530903/il_fullxfull.9110530903_kicp.jpg"
    ]
   }
- }
+ },
+ "notes": [
+  "Dec 18 hood fix: on the It Is Finished, Fear Not, The Way and Walk By Faith hoodies the back art is now 88% of its earlier size, centered and aligned to the bottom of the back print area, so it sits clear of the hood. Printful was updated for every size and photo 1 (back view) was replaced on those four; photos 2 and 3 were kept. Be The Light was left as it was.",
+  "lineup2.py sync, lineup.py sync and pfmap.py now hand any listing in the swap to swap.link(listing, spec, only_unsynced=True), so a re-link uses the new garments, prices and front/back files. The sleeve print entries were removed from lineup2.files(), lineup.dtg_files() (sleeve now off by default), tee.files_for(), tee.options_for() and tee.mockups(). Copies of the old files are in pre_swap/ on the store machine.",
+  "qty.py rebuilds each listing's inventory from what Etsy already has, so it keeps the new prices and sizes; it was run on The Way sweatshirt (4630101707) and it stayed at five sizes with no 3X.",
+  "The Monday Dec 21 weekly check is still booked once, for 4:03 AM ET. Its sync step now runs swap.py relink and swap.py check, and the Printify note was removed because everything stayed on Printful.",
+  "Why some prices came out above the plan: the swap script asks Printful for its own estimate for every size before lowering a price. For the tees, Printful's estimate for the item with the stitched logo and for shipping was higher than the figures the plan was built on, so every tee size was raised to the next .99 price that keeps the shop's per-item rule. The Charcoal Fear Not sweatshirt came out a dollar above the other sweatshirts for the same reason (that color costs more on this garment). A few 2X and 3X sizes on the hoodies, sweatshirts and long sleeves were raised the same way; no size was set below the plan."
+ ]
 }
