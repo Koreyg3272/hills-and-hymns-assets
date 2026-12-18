@@ -39,7 +39,8 @@
   "cite": "KING JAMES VERSION",
   "ref": "John 14:6",
   "pname": "THE WAY, THE TRUTH, THE LIFE",
-  "seed": 7
+  "seed": 7,
+  "made": "Made to order, one at a time"
  },
  {
   "slug": "finished-three-words",
@@ -109,7 +110,8 @@
   "cite": "KING JAMES VERSION",
   "ref": "Isaiah 41:10",
   "pname": "FEAR NOT",
-  "seed": 12
+  "seed": 12,
+  "made": "Made to order, one at a time"
  },
  {
   "slug": "way-direction",
@@ -137,7 +139,8 @@
   "cite": "KING JAMES VERSION",
   "ref": "John 19:30",
   "pname": "IT IS FINISHED",
-  "seed": 14
+  "seed": 14,
+  "made": "Made to order, one at a time"
  },
  {
   "slug": "walk-next-step",
@@ -151,7 +154,8 @@
   "cite": "KING JAMES VERSION",
   "ref": "2 Corinthians 5:7",
   "pname": "WALK BY FAITH",
-  "seed": 15
+  "seed": 15,
+  "made": "Made to order, one at a time"
  },
  {
   "slug": "fear-not-2027",
@@ -165,6 +169,7 @@
   "cite": "KING JAMES VERSION",
   "ref": "Isaiah 41:10",
   "pname": "FEAR NOT",
-  "seed": 16
+  "seed": 16,
+  "made": "Made to order, one at a time"
  }
 ]

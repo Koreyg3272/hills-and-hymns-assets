@@ -29,6 +29,6 @@ for i,j in enumerate(json.load(open('hh_jobs.json'))):
       short=f"{O[s]}\n\n{Q[d]}\n\n{n}. Link in bio.\n\n{TG[d]}",
       youtube_title=(j['hook'].replace('\n',' ')+' | '+j['ref']+' #Shorts')[:100],
       pin_title=f"{n}, {j['ref']} Bible Verse {KW[j['ptype']].split(' ',1)[1].title()}"[:100],
-      pin_desc=f"{NM[d]} {KW[j['ptype']]} with {j['ref']} (KJV). Detailed vintage outdoor artwork on soft garment-dyed Comfort Colors, made to order. A Christian gift for anyone who loves Scripture and the outdoors.",
+      pin_desc=f"{NM[d]} {KW[j['ptype']]} with {j['ref']} (KJV). Detailed vintage outdoor artwork{'' if j.get('made') else ' on soft garment-dyed Comfort Colors'}, made to order. A Christian gift for anyone who loves Scripture and the outdoors.",
       alt=f"Back of a {NM[d]} {KW[j['ptype']].replace('Christian ','')} with detailed vintage artwork and the reference {j['ref']}"))
 json.dump(P,open('plan.json','w'),indent=1,ensure_ascii=False); print(len(P), max(len(p['pin_title']) for p in P), max(len(p['pin_desc']) for p in P), max(len(p['youtube_title']) for p in P)); print(P[0]['facebook']); print('--'); print(P[3]['short']); print('--'); print(P[7]['pin_title'],'|',P[7]['pin_desc'])

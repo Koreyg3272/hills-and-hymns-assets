@@ -125,10 +125,10 @@ def build(job,out,stills=None):
     vf=font('corm-600',58); rf=font('cinzel-600',30)
     vl=wrap(td,job['verse'],vf,860); vs=text([(l,vf,0,main,0 if i==0 else -14) for i,l in enumerate(vl)]+[(job['cite'],rf,3,TAN if dark else (134,104,58),14)])
     cf=font('cinzel-700',66); sf=font('cinzel-600',31); lt=job.get('light'); pl=text([(job['pname'],cf if td.textlength(job['pname'],font=cf)<880 else font('cinzel-700',48),2,CREAM if lt else INK,0),(job['ptype'],sf,3,TAN if lt else (134,104,58),2)])
-    e1=text([('HILLS & HYMNS',font('cinzel-700',80),4,CREAM,0),('Scripture and hymns, made to wear',font('corm-600i',52),0,CREAM,10)]); e2=text([('Made to order on Comfort Colors',font('corm-600',46),0,(222,210,184),0),('HillsAndHymnsCo on Etsy',font('cinzel-600',36),1,TAN,16)])
+    e1=text([('HILLS & HYMNS',font('cinzel-700',80),4,CREAM,0),('Scripture and hymns, made to wear',font('corm-600i',52),0,CREAM,10)]); e2=text([(job.get('made','Made to order on Comfort Colors'),font('corm-600',46),0,(222,210,184),0),('HillsAndHymnsCo on Etsy',font('cinzel-600',36),1,TAN,16)])
     z0,cx,cy=D['close']; vy=D['top']+ah+46; n=int(T*FPS); idx=range(n) if stills is None else [int(s*FPS) for s in stills]; frames=[]
     if stills is None:
-        ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',job['audio'],'-c:v','libx264','-preset','medium','-crf','22','-pix_fmt','yuv420p','-profile:v','high','-c:a','aac','-b:a','160k','-ar','44100','-movflags','+faststart','-t',str(T),out],stdin=subprocess.PIPE)
+        ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',job['audio'],'-c:v','libx264','-preset','medium','-crf',os.environ.get('CRF','22'),'-pix_fmt','yuv420p','-profile:v','high','-c:a','aac','-b:a','160k','-ar','44100','-movflags','+faststart','-t',str(T),out],stdin=subprocess.PIPE)
     A,B,C=3.0,8.5,12.6
     for i in idx:
         t=i/FPS
