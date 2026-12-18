@@ -1,5 +1,5 @@
 import json
-U='https://www.etsy.com/listing/'
+U='https://hillsandhymnsco.etsy.com/listing/'
 Q={'fear-not':'"Fear thou not; for I am with thee: be not dismayed; for I am thy God." Isaiah 41:10 (KJV)',
 'walk-by-faith':'"For we walk by faith, not by sight." 2 Corinthians 5:7 (KJV)',
 'the-way':'"Jesus saith unto him, I am the way, the truth, and the life: no man cometh unto the Father, but by me." John 14:6 (KJV)',
@@ -20,7 +20,7 @@ O={'fear-not-awake':"If it's late and your mind won't stop running, here is some
 TG={'fear-not':'#fearnot #isaiah4110 #christianapparel #bibleverse #faith','walk-by-faith':'#walkbyfaith #christianapparel #hikingfaith #bibleverse #faith','the-way':'#john146 #jesus #christianapparel #bibleverse #faith','it-is-finished':'#itisfinished #john1930 #christianapparel #bibleverse #jesus'}
 T={'LONG SLEEVE':'Long Sleeve','T-SHIRT':'T-Shirt','HOODIE':'Hoodie','SWEATSHIRT':'Sweatshirt'}
 KW={'LONG SLEEVE':'Christian long sleeve shirt','T-SHIRT':'Christian t-shirt','HOODIE':'Christian hoodie','SWEATSHIRT':'Christian sweatshirt'}
-R='https://raw.githubusercontent.com/Koreyg3272/hills-and-hymns-assets/social-media/social/'
+R='https://cdn.jsdelivr.net/gh/Koreyg3272/hills-and-hymns-assets@social-media/social/'
 P=[]
 for i,j in enumerate(json.load(open('hh_jobs.json'))):
     d=j['design']; n=f"{NM[d]} {T[j['ptype']]}"; s=j['slug']
