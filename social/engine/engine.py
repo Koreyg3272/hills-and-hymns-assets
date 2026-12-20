@@ -2,7 +2,9 @@
 import cv2, numpy as np, subprocess, json, sys, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 W,H,FPS=1080,1920,30
-F='/home/claude/adengine/fonts/'; R='/home/claude/hills-and-hymns-assets/'
+BASE=os.path.dirname(os.path.abspath(__file__))
+F=os.environ.get('HH_FONTS',os.path.join(BASE,'fonts'))+'/'; R=os.environ.get('HH_REPO',os.path.abspath(os.path.join(BASE,'..','..')))+'/'
+PHOTOS=os.environ.get('HH_PHOTOS',os.path.join(BASE,'photos')); OUT=os.environ.get('HH_OUT',os.path.join(BASE,'out'))
 CREAM=(239,228,203); TAN=(201,174,124); INK=(43,40,36)
 def font(n,s): return ImageFont.truetype(F+n+'.ttf',s)
 def ease(x): x=np.clip(x,0,1); return x*x*(3-2*x)
@@ -79,9 +81,12 @@ class Motes:
             x0,x1,y0,y1=max(0,x-k),min(W,x+k+1),max(0,y-k),min(H,y+k+1)
             if x1<=x0 or y1<=y0: continue
             sp=s.sp[s.r[i]][y0-y+k:y1-y+k,x0-x+k:x1-x+k]; roi=fr[y0:y1,x0:x1].astype(np.float32); fr[y0:y1,x0:x1]=np.clip(roi+sp*s.col*s.a[i]*f*.8,0,255).astype(np.uint8)
-def product_plate(pid,c0,c1,S,width=1010,cy=905):
+def product_plate(pid,c0,c1,S,width=1010,cy=905,plain=False):
     h,w=int(H*S),int(W*S); bg=base(h,w,c0,c1,cy=.46,amp=1.6)
-    im=cv2.imread(f'/home/claude/adengine/photos/{pid}.jpg'); tw=int(width*S); im=cv2.resize(im,(tw,tw),interpolation=cv2.INTER_CUBIC if tw>im.shape[0] else cv2.INTER_AREA)
+    im=cv2.imread(os.path.join(PHOTOS,f'{pid}.jpg')); tw=int(width*S); im=cv2.resize(im,(tw,tw),interpolation=cv2.INTER_CUBIC if tw>im.shape[0] else cv2.INTER_AREA)
+    if plain:  # light garment on a white studio ground: no cut-out, the photo's own white becomes the ground
+        col=np.median(np.concatenate([im[:12].reshape(-1,3),im[-12:].reshape(-1,3),im[:,:12].reshape(-1,3),im[:,-12:].reshape(-1,3)]),0)
+        out=np.empty((h,w,3),np.uint8); out[:]=col.astype(np.uint8); x=(w-tw)//2; y=int(cy*S-tw/2); out[y:y+tw,x:x+tw]=im; return out
     b=cv2.GaussianBlur(im,(0,0),1.2); im=cv2.addWeighted(im,1.45,b,-.45,0)
     g=cv2.GaussianBlur(im,(0,0),1.6*S); med=np.median(im[int(tw*.55):int(tw*.7),int(tw*.4):int(tw*.6)].reshape(-1,3),0).min(); th_=(228 if med<190 else 255-(255-med)*.55); mask=(g.min(2)<th_).astype(np.uint8)*255; mask=cv2.morphologyEx(mask,cv2.MORPH_CLOSE,np.ones((7,7),np.uint8)); mask=cv2.morphologyEx(mask,cv2.MORPH_OPEN,np.ones((9,9),np.uint8))
     nl,lb,st,_c=cv2.connectedComponentsWithStats((mask==0).astype(np.uint8),connectivity=4); sil=np.full_like(mask,255); mn=g.min(2)
@@ -110,13 +115,18 @@ DES={
  'fear-not':dict(art=R+'back-prints/fear-not-BACK-v2-dark.png',c0=(44,42,40),c1=(12,12,13),w=800,top=215,close=(1.95,540,640),hide=(0,3640,3600,4800),motes='snow',dark=True),
  'walk-by-faith':dict(art=R+'back-prints/walk-by-faith-BACK-v2-dark.png',c0=(52,56,42),c1=(22,24,18),w=800,top=215,close=(1.75,540,600),hide=(0,3500,3600,4800),motes='snow',dark=True),
  'the-way':dict(art=R+'back-prints/the-way-BACK-v2-dark.png',c0=(78,54,42),c1=(34,24,19),w=700,top=205,close=(1.75,500,610),hide=(1890,1900,3600,4100),motes='dust',dark=True),
- 'it-is-finished':dict(art=R+'back-prints/it-is-finished-BACK-v2-charcoal.png',c0=(240,231,211),c1=(206,192,165),w=820,top=250,close=(1.65,540,925),hide=(0,0,3600,1740),motes='dust',dark=False)}
+ 'it-is-finished':dict(art=R+'back-prints/it-is-finished-BACK-v2-charcoal.png',c0=(240,231,211),c1=(206,192,165),w=820,top=250,close=(1.65,540,925),hide=(0,0,3600,1740),motes='dust',dark=False),
+ 'be-the-light':dict(art=R+'back-prints/be-the-light-BACK-dark.png',c0=(50,50,52),c1=(18,18,20),w=900,top=470,close=(1.45,540,990),hide=(0,2100,3600,4800),motes='dust',dark=True),
+ 'it-is-well':dict(art=R+'back-prints/it-is-well-BACK-dark.png',c0=(34,58,48),c1=(12,24,20),w=820,top=330,close=(1.45,540,920),hide=(0,2210,3600,4800),motes='snow',dark=True),
+ 'go-ye':dict(art=R+'back-prints/01-go-ye-BACK-charcoal-for-khaki.png',c0=(222,212,184),c1=(178,166,132),w=640,top=230,close=(1.7,540,600),hide=(0,3000,3600,4800),motes='dust',dark=False),
+ 'not-ashamed':dict(art=R+'back-prints/not-ashamed-of-the-gospel-BACK-dark.png',c0=(38,36,34),c1=(12,12,13),w=900,top=380,close=(1.6,540,600),hide=(0,1100,3600,4800),motes='dust',dark=True),
+ 'joy-to-the-world':dict(art=R+'back-prints/joy-to-the-world-BACK-dark.png',c0=(56,56,58),c1=(22,22,24),w=860,top=300,close=(1.35,540,930),hide=(0,2200,3600,4800),motes='snow',dark=True)}
 def build(job,out,stills=None):
     D=DES[job['design']]; dark=D['dark']; T=15.0; main=CREAM if dark else INK
     P={}; 
     Q={}
     for S in (1.0,1.45,2.0): P[S],ah=art_plate(D['art'],D['c0'],D['c1'],D['w'],D['top'],S,dark=dark); Q[S],_=art_plate(D['art'],D['c0'],D['c1'],D['w'],D['top'],S,hide=D['hide'],dark=dark)
-    pb=job.get('ground') or (((104,112,98),(52,57,49)) if job.get('light') else ((232,222,200),(196,182,154))); PP={S:product_plate(job['pid'],pb[0],pb[1],S) for S in (1.0,1.5)}
+    pb=job.get('ground') or (((104,112,98),(52,57,49)) if job.get('light') else ((232,222,200),(196,182,154))); PP={S:product_plate(job['pid'],pb[0],pb[1],S,plain=job.get('plain',False)) for S in (1.0,1.5)}
     E=end_plate(); mot=Motes(64 if D['motes']=='snow' else 38,up=D['motes']=='dust',col=(225,238,245) if dark else (120,150,175),seed=job.get('seed',5))
     td=ImageDraw.Draw(Image.new('L',(4,4)))
     hs=118; 
@@ -128,7 +138,7 @@ def build(job,out,stills=None):
     e1=text([('HILLS & HYMNS',font('cinzel-700',80),4,CREAM,0),('Scripture and hymns, made to wear',font('corm-600i',52),0,CREAM,10)]); e2=text([(job.get('made','Made to order on Comfort Colors'),font('corm-600',46),0,(222,210,184),0),('HillsAndHymnsCo on Etsy',font('cinzel-600',36),1,TAN,16)])
     z0,cx,cy=D['close']; vy=D['top']+ah+46; n=int(T*FPS); idx=range(n) if stills is None else [int(s*FPS) for s in stills]; frames=[]
     if stills is None:
-        ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',job['audio'],'-c:v','libx264','-preset','medium','-crf',os.environ.get('CRF','22'),'-pix_fmt','yuv420p','-profile:v','high','-c:a','aac','-b:a','160k','-ar','44100','-movflags','+faststart','-t',str(T),out],stdin=subprocess.PIPE)
+        ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',(job['audio'] if os.path.isabs(job['audio']) else os.path.join(BASE,job['audio'])),'-c:v','libx264','-preset',os.environ.get('PRESET','veryfast'),'-crf',os.environ.get('CRF','22'),'-pix_fmt','yuv420p','-profile:v','high','-c:a','aac','-b:a','160k','-ar','44100','-movflags','+faststart','-t',str(T),out],stdin=subprocess.PIPE)
     A,B,C=3.0,8.5,12.6
     for i in idx:
         t=i/FPS
@@ -158,4 +168,4 @@ if __name__=='__main__':
     J=json.load(open(sys.argv[1])); sel=sys.argv[2:] 
     for j in J:
         if sel and j['slug'] not in sel: continue
-        build(j,f"/home/claude/adengine/out/{j['slug']}.mp4"); print(j['slug'],os.path.getsize(f"/home/claude/adengine/out/{j['slug']}.mp4")//1024,'KB',flush=True)
+        os.makedirs(OUT,exist_ok=True); o=os.path.join(OUT,f"{j['slug']}.mp4"); build(j,o); print(j['slug'],os.path.getsize(o)//1024,'KB',flush=True)
